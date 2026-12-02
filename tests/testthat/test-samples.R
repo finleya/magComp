@@ -142,7 +142,7 @@ test_that("conditional blocks keep their parent-specific loadings and coefficien
 })
 
 test_that("prediction extraction preserves draws and reconstructs new-location predictors", {
-  for(case in c("gp", "nngp", "child")){
+  for(case in c("gp", "nngp", "child")) for(batch_size in list(NULL, 3L)){
     fit <- sample_test_fit(if(case == "nngp") "nngp" else "gp",
                            nested = case == "child", chains = if(case == "child") 1L else 2L)
     newdata <- fit$data$unit_data[c(1, 2, 1, 2), , drop = FALSE]
@@ -151,10 +151,10 @@ test_that("prediction extraction preserves draws and reconstructs new-location p
     newdata$y[3:4] <- c(0.7, 0.7)
     newdata$stand[3:4] <- 4L
     set.seed(1)
-    ordinary <- predict(fit, newdata, summary = "samples", n_draws = 4)
+    ordinary <- predict(fit, newdata, summary = "samples", n_draws = 4, batch_size = batch_size)
     set.seed(1)
     predicted <- predict(fit, newdata, summary = "samples", n_draws = 4,
-                          keep_effects = TRUE)
+                          keep_effects = TRUE, batch_size = batch_size)
     expect_identical(predicted[names(ordinary)], ordinary |> unclass())
     raw <- samples(predicted)
     combined <- samples(predicted, type = "combined")

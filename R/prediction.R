@@ -51,6 +51,13 @@ magcomp_prediction_draws <- function(object, n_draws)
     stop("error: n_draws exceeds the retained draws per chain (", n, ")")
   # Midpoints of equally sized intervals through the retained chain.
   ids <- as.integer(floor((seq_len(n_draws) - 0.5) * n / n_draws) + 1L)
+  magcomp_subset_prediction_draws(object, ids)
+}
+
+# Draw selection and batching must slice every parameter and effect together.
+magcomp_subset_prediction_draws <- function(object, ids)
+{
+  multi <- object$backend$n_chains > 1L
   select <- function(x){
     if(is.null(x)) return(NULL)
     if(is.list(x)) return(lapply(x, select))
@@ -60,8 +67,120 @@ magcomp_prediction_draws <- function(object, n_draws)
   }
   fields <- grep("_samples$", names(object$backend), value = TRUE)
   object$backend[fields] <- lapply(object$backend[fields], select)
-  object$backend$sample_ids <- ids
+  object$backend$sample_ids <- if(is.null(object$backend$sample_ids)) ids else
+    object$backend$sample_ids[ids]
   object
+}
+
+# Each batch uses the complete location set. Only the posterior draw axis is
+# split; the ordinary prediction calculation remains responsible for the model.
+magcomp_predict_batches <- function(object, batch_size, summary, probs, draw)
+{
+  reference <- object$backend$magnitude_samples %||% object$backend$proportion_samples
+  nc <- object$backend$n_chains
+  n <- dim(reference)[length(dim(reference)) - as.integer(nc > 1L)]
+  if(is.null(batch_size) || batch_size >= n) return(draw(object, summary))
+
+  result <- shapes <- labels <- latent_parts <- list()
+  latent_model <- NULL
+  means <- summary == "mean"
+  starts <- seq.int(1L, n, by = batch_size)
+  for(b in seq_along(starts)){
+    ids <- seq.int(starts[b], min(starts[b] + batch_size - 1, n))
+    batch <- draw(magcomp_subset_prediction_draws(object, ids),
+                  if(means) "mean" else "samples")
+    if(b == 1L){
+      meta <- batch$metadata
+      meta$n_samples <- n
+      meta$n_draws <- n * nc
+      meta$sample_ids <- object$backend$sample_ids %||% seq_len(n)
+      if(!is.null(meta$n_positive_draws)) meta$n_positive_draws[] <- 0
+      for(q in meta$type){
+        if(means){
+          result[[q]] <- matrix(0, nrow(batch[[q]]), ncol(batch[[q]]),
+                                 dimnames = dimnames(batch[[q]]))
+        }else{
+          d <- dim(batch[[q]])
+          axis <- length(d) - as.integer(nc > 1L)
+          d[axis] <- n
+          shapes[[q]] <- d
+          labels[[q]] <- dimnames(batch[[q]])
+          result[[q]] <- array(if(is.integer(batch[[q]])) NA_integer_ else NA_real_,
+                               c(prod(d[seq_len(axis - 1L)]), n, nc))
+        }
+      }
+    }
+    if(!is.null(meta$n_positive_draws))
+      meta$n_positive_draws <- meta$n_positive_draws + batch$metadata$n_positive_draws
+    for(q in meta$type){
+      if(means){
+        weight <- if(q == "proportion" && meta$proportion_conditioning == "positive_total")
+          batch$metadata$n_positive_draws else rep(length(ids) * nc, length(meta$unit_ids))
+        value <- sweep(batch[[q]], 1L, weight, "*")
+        value[weight == 0,] <- 0  # A zero-total batch has no defined proportions.
+        result[[q]] <- result[[q]] + value
+      }else{
+        # Flatten only the leading axes while assembling, retaining chain order.
+        result[[q]][,ids,] <- array(batch[[q]], c(dim(result[[q]])[1L], length(ids), nc))
+      }
+    }
+    if(!is.null(batch$latent)){
+      if(b == 1L) latent_model <- batch$latent$model
+      latent_parts[[b]] <- batch$latent$draws
+    }
+    rm(batch)
+  }
+  if(!is.null(meta$n_positive_draws))
+    meta$zero_total_probability <- 1 - meta$n_positive_draws / meta$n_draws
+  for(q in meta$type){
+    if(means){
+      weight <- if(q == "proportion" && meta$proportion_conditioning == "positive_total")
+        meta$n_positive_draws else rep(meta$n_draws, length(meta$unit_ids))
+      result[[q]] <- sweep(result[[q]], 1L, weight, "/")
+      result[[q]][is.nan(result[[q]])] <- NA_real_
+    }else{
+      dim(result[[q]]) <- shapes[[q]]
+      dimnames(result[[q]]) <- labels[[q]]
+    }
+  }
+  result$metadata <- meta
+  class(result) <- c("magCompPrediction", "list")
+  if(!means) result <- magcomp_summarize_prediction_result(result, summary, probs)
+  if(!is.null(latent_model)){
+    latent_model$backend$sample_ids <- meta$sample_ids
+    result$latent <- list(model = latent_model,
+                         draws = magcomp_bind_prediction_effects(latent_parts, nc))
+  }
+  result
+}
+
+# keep_effects uses nested component/block/term lists. Bind only their draw
+# arrays; location indexing and model information are shared across batches.
+magcomp_bind_prediction_effects <- function(parts, nc)
+{
+  first <- parts[[1L]]
+  if(is.null(first)) return(NULL)
+  if(is.list(first)){
+    out <- first
+    for(name in names(first))
+      out[[name]] <- magcomp_bind_prediction_effects(lapply(parts, `[[`, name), nc)
+    return(out)
+  }
+  d <- dim(first)
+  axis <- length(d) - as.integer(nc > 1L)
+  sizes <- vapply(parts, function(x) dim(x)[axis], integer(1L))
+  d[axis] <- sum(sizes)
+  dn <- dimnames(first)
+  if(!is.null(dn)) dn[axis] <- list(unlist(lapply(parts, function(x) dimnames(x)[[axis]])))
+  out <- array(NA_real_, c(prod(d[seq_len(axis - 1L)]), sum(sizes), nc))
+  start <- 0L
+  for(b in seq_along(parts)){
+    out[,start + seq_len(sizes[b]),] <- array(parts[[b]], c(dim(out)[1L], sizes[b], nc))
+    start <- start + sizes[b]
+  }
+  dim(out) <- d
+  dimnames(out) <- dn
+  out
 }
 
 # Keep the same latent draws used to construct predictions, with only the

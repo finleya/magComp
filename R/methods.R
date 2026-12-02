@@ -1518,7 +1518,7 @@ predict.magComp <- function(object, newdata,
                             summary = c("mean", "samples", "quantile"),
                             area = NULL, probs = c(0.025, 0.5, 0.975),
                             total_count = NULL, n_draws = NULL,
-                            keep_effects = FALSE, ...)
+                            keep_effects = FALSE, batch_size = NULL, ...)
 {
   type <- magcomp_prediction_types(type, object)
   target <- match.arg(target)
@@ -1530,6 +1530,9 @@ predict.magComp <- function(object, newdata,
     stop("error: keep_effects must be TRUE or FALSE")
   if(keep_effects && summary != "samples")
     stop("error: keep_effects requires summary = 'samples'")
+  if(!is.null(batch_size) && (!is.numeric(batch_size) || length(batch_size) != 1L ||
+     !is.finite(batch_size) || batch_size < 1 || batch_size != floor(batch_size)))
+    stop("error: batch_size must be a positive integer or NULL")
   if(missing(newdata) || is.null(newdata))
     stop("error: newdata is required")
   newdata <- as.data.frame(newdata)
@@ -1546,16 +1549,19 @@ predict.magComp <- function(object, newdata,
   exposure <- if(needs_exposure || !is.null(area))
     magcomp_predict_area(object, newdata, area) else NULL
   object <- magcomp_prediction_draws(object, n_draws)
-  latent <- if(keep_effects) magcomp_prediction_latent(object, newdata, unit_levels) else NULL
-  magnitude <- if(!is.null(object$magnitude))
-    magcomp_predict_magnitude_samples(object, newdata, unit_levels, latent) else NULL
-  proportion <- if(!is.null(object$composition) &&
-                    (keep_effects || target == "observation" || any(type != "magnitude")))
-    magcomp_predict_proportion_samples(object, newdata, unit_levels, latent) else NULL
-  result <- magcomp_prediction_result(object, magnitude, proportion, exposure,
-                            target, type, summary, probs, "predict", total_count)
-  if(keep_effects) result$latent <- as.list(latent)
-  result
+  draw <- function(object, summary){
+    latent <- if(keep_effects) magcomp_prediction_latent(object, newdata, unit_levels) else NULL
+    magnitude <- if(!is.null(object$magnitude))
+      magcomp_predict_magnitude_samples(object, newdata, unit_levels, latent) else NULL
+    proportion <- if(!is.null(object$composition) &&
+                      (keep_effects || target == "observation" || any(type != "magnitude")))
+      magcomp_predict_proportion_samples(object, newdata, unit_levels, latent) else NULL
+    result <- magcomp_prediction_result(object, magnitude, proportion, exposure,
+                              target, type, summary, probs, "predict", total_count)
+    if(keep_effects) result$latent <- as.list(latent)
+    result
+  }
+  magcomp_predict_batches(object, batch_size, summary, probs, draw)
 }
 
 magcomp_posterior_predict_nb <- function(count_mean, nb_size)

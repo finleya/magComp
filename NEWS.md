@@ -1,3 +1,14 @@
+# magComp 0.0.9
+
+* Add optional `batch_size` to `predict()` to process retained posterior
+  draws in smaller batches. Each batch predicts all requested locations
+  jointly, preserving spatial dependence, shared effects, and draw alignment.
+* Batched means accumulate without retaining all response draws. Samples and
+  exact quantiles retain the requested draws and work with `standSummary()`,
+  `summary()`, and `samples()` when `keep_effects = TRUE`.
+* The default remains unbatched. Changing batch size can change random draws;
+  repeat calls with the same seed and batch size for reproducibility.
+
 # magComp 0.0.8
 
 * Allow separate observations to share GP or NNGP effects at identical inputs.

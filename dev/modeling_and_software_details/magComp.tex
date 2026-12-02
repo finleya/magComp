@@ -1364,13 +1364,15 @@ draw. Coordinate matching is exact.
 Dense-GP predictions draw jointly from the conditional normal distribution.
 NNGP predictions order new coordinates by the same coordinate rule and choose neighbors
 from all observed locations and earlier prediction locations in the same call.
-For each NNGP term's prediction call, the ordering, neighbor identities, and
+For each NNGP term's prediction calculation, the ordering, neighbor identities, and
 required distances are computed once and reused across chains, draws, and
 factors. Conditional covariance calculations still use each draw's parameters,
 and new-location effects are sampled sequentially within each draw.
 Consequently the NNGP approximation depends on the requested prediction set;
-separate prediction batches omit cross-batch conditional links and do not
-reproduce a single joint call.
+splitting locations among separate prediction calls omits cross-call conditional
+links and does not reproduce a single joint call. Batching posterior draws
+with \texttt{batch\_size} retains all requested locations in each calculation
+and preserves their joint dependence.
 
 At each retained draw, evaluate the magnitude and composition predictors at
 the requested units. Exponentiating the magnitude predictor gives \(M_0\);
@@ -1463,6 +1465,18 @@ For results retained with \texttt{summary = "samples"},
 \texttt{summary(result)} computes means, standard deviations, and quantiles
 from the stored draws. The help topic \texttt{magCompPrediction} describes
 output dimensions and metadata in detail.
+
+In \texttt{predict()}, \texttt{n\_draws} selects approximately evenly spaced
+retained draws per chain, keeping their parameters and effects aligned.
+The optional \texttt{batch\_size} limits how many selected draws per chain
+are processed together. Means accumulate across batches, weighting by the
+number of draws and, for observation proportions, the number with positive
+totals. Samples and exact quantiles require storage for the requested draws;
+quantiles are computed after pooling those draws. Draw and chain identities
+are preserved, including effects retained with \texttt{keep\_effects = TRUE}.
+Changing batch size changes the order of random-number consumption, so
+reproducibility requires the same seed and batch size. The default
+\texttt{batch\_size = NULL} uses the unbatched calculation.
 
 Full-model and magnitude-only prediction require exposure whenever counts
 are requested or observations are simulated. Supply it through \texttt{area}

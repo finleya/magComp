@@ -8,7 +8,7 @@
                           summary = c("mean", "samples", "quantile"),
                           area = NULL, probs = c(0.025, 0.5, 0.975),
                           total_count = NULL, n_draws = NULL,
-                          keep_effects = FALSE, ...)
+                          keep_effects = FALSE, batch_size = NULL, ...)
 }
 \arguments{
   \item{object}{A fitted \code{magComp} object.}
@@ -49,6 +49,11 @@
   prediction, for extraction with \code{\link{samples}}. Requires
   \code{summary = "samples"}. Defaults to \code{FALSE} to avoid storing
   additional arrays. Both expected and observation targets are supported.}
+  \item{batch_size}{Maximum number of selected posterior draws per chain to
+  process together. A positive integer reduces temporary prediction memory;
+  the default \code{NULL} processes all selected draws together. Every batch
+  includes all prediction locations. This argument does not reduce the number
+  of draws used.}
   \item{...}{Must be empty. Unknown arguments are rejected.}
 }
 \description{
@@ -77,6 +82,22 @@ numbers. Output \code{metadata$sample_ids} identifies the positions selected
 within the original retained chains. Fewer draws increase Monte Carlo
 variability, especially in interval endpoints.
 
+Use \code{batch_size} to limit temporary memory while using the same number
+of posterior draws. For example, \code{n_draws = 300, batch_size = 50} uses
+300 draws per chain in six batches. The returned arrays retain their usual
+draw and chain order. With \code{summary = "mean"}, means accumulate across
+batches without retaining all response draws; proportions use only draws
+with positive totals. With \code{summary = "samples"} or \code{"quantile"},
+memory is still needed for all requested response draws. Quantiles are
+computed from the pooled draws, not from batch-specific quantiles.
+Retaining latent effects with \code{keep_effects = TRUE} also uses memory.
+
+Batching changes the order in which random numbers are consumed, so changing
+\code{batch_size} can change simulated values without changing their target
+distribution. Use the same seed and batch size to repeat a prediction.
+Leaving \code{batch_size = NULL}, or setting it at least as large as the
+number of selected draws per chain, preserves the unbatched calculation.
+
 With \code{keep_effects = TRUE}, \code{samples(predictions, type = "effects")}
 extracts the stored new-unit effects, and \code{type = "combined"} adds their
 matching regression coefficients and loading-times-score contributions.
@@ -104,7 +125,8 @@ using subsequent coordinates to break ties, and uses neighbors among observed an
 There is no conditionally independent spatial option. The NNGP approximation
 depends on the requested location set; separate calls omit cross-call links
 and do not reproduce a single joint call. Supply the complete desired support
-in one call when its joint uncertainty matters.
+in one call when its joint uncertainty matters. Draw batching with
+\code{batch_size} preserves that support and its joint dependence.
 
 Both targets support \code{\link{fixedAreaStems}} and
 \code{\link{pointBasalArea}}.
