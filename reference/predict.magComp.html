@@ -13,7 +13,7 @@ between expected values and simulated observations."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">magComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,7 +55,7 @@ between expected values and simulated observations.</p>
 <span>                          summary <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"samples"</span>, <span class="st">"quantile"</span><span class="op">)</span>,</span>
 <span>                          area <span class="op">=</span> <span class="cn">NULL</span>, probs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.025</span>, <span class="fl">0.5</span>, <span class="fl">0.975</span><span class="op">)</span>,</span>
 <span>                          total_count <span class="op">=</span> <span class="cn">NULL</span>, n_draws <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>                          keep_effects <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span>                          keep_effects <span class="op">=</span> <span class="cn">FALSE</span>, batch_size <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -119,6 +119,13 @@ between expected values and simulated observations.</p>
   <code>summary = "samples"</code>. Defaults to <code>FALSE</code> to avoid storing
   additional arrays. Both expected and observation targets are supported.</p></dd>
 
+  <dt id="arg-batch-size">batch_size<a class="anchor" aria-label="anchor" href="#arg-batch-size"></a></dt>
+<dd><p>Maximum number of selected posterior draws per chain to
+  process together. A positive integer reduces temporary prediction memory;
+  the default <code>NULL</code> processes all selected draws together. Every batch
+  includes all prediction locations. This argument does not reduce the number
+  of draws used.</p></dd>
+
   <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Must be empty. Unknown arguments are rejected.</p></dd>
 
@@ -142,6 +149,20 @@ each draw, including joint spatial effects. Selection itself uses no random
 numbers. Output <code>metadata$sample_ids</code> identifies the positions selected
 within the original retained chains. Fewer draws increase Monte Carlo
 variability, especially in interval endpoints.</p>
+<p>Use <code>batch_size</code> to limit temporary memory while using the same number
+of posterior draws. For example, <code>n_draws = 300, batch_size = 50</code> uses
+300 draws per chain in six batches. The returned arrays retain their usual
+draw and chain order. With <code>summary = "mean"</code>, means accumulate across
+batches without retaining all response draws; proportions use only draws
+with positive totals. With <code>summary = "samples"</code> or <code>"quantile"</code>,
+memory is still needed for all requested response draws. Quantiles are
+computed from the pooled draws, not from batch-specific quantiles.
+Retaining latent effects with <code>keep_effects = TRUE</code> also uses memory.</p>
+<p>Batching changes the order in which random numbers are consumed, so changing
+<code>batch_size</code> can change simulated values without changing their target
+distribution. Use the same seed and batch size to repeat a prediction.
+Leaving <code>batch_size = NULL</code>, or setting it at least as large as the
+number of selected draws per chain, preserves the unbatched calculation.</p>
 <p>With <code>keep_effects = TRUE</code>, <code>samples(predictions, type = "effects")</code>
 extracts the stored new-unit effects, and <code>type = "combined"</code> adds their
 matching regression coefficients and loading-times-score contributions.
@@ -168,7 +189,8 @@ using subsequent coordinates to break ties, and uses neighbors among observed an
 There is no conditionally independent spatial option. The NNGP approximation
 depends on the requested location set; separate calls omit cross-call links
 and do not reproduce a single joint call. Supply the complete desired support
-in one call when its joint uncertainty matters.</p>
+in one call when its joint uncertainty matters. Draw batching with
+<code>batch_size</code> preserves that support and its joint dependence.</p>
 <p>Both targets support <code><a href="magCompFamilies.html">fixedAreaStems</a></code> and
 <code><a href="magCompFamilies.html">pointBasalArea</a></code>.
 For point sampling, the expected total tally is
