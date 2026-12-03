@@ -31,11 +31,13 @@ community contributions.
   relate regression coefficients across ordered classes.
 - **Fitting and assessment.** Fit models with Markov chain Monte Carlo,
   inspect estimates and chain diagnostics with `summary()` and `plot()`,
-  and extract posterior draws with `samples()`. Posterior predictive checks
+  and extract parameter and effect draws with `samples()`. Posterior predictive checks
   and cross-validation support model assessment and comparison.
 - **Prediction and aggregation.** Predict counts, proportions, and densities
   at new locations. Use `standSummary()` to aggregate density draws to stands
   or other reporting areas, carrying uncertainty into the summaries.
+  Convert response draws with `as.data.frame()` or `as_tibble()` for grouped
+  calculations of margins and derived quantities.
 
 Default priors and automatic starting values are provided; users can specify
 their own through a common interface.
