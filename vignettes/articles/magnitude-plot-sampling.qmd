@@ -250,7 +250,8 @@ all draws for parameter summaries and diagnostics.
 
 predictions <- predict(
   fit,
-  prediction |> select(plot_id, x, area),
+  prediction |> select(prediction_id, x, area),
+  unit = prediction_id,
   target = "observation",
   n_draws = 100,
   summary = "samples"
@@ -299,7 +300,7 @@ one summary for the entire forest.
 forest_predictions <- standSummary(
   predictions,
   data = prediction,
-  unit = plot_id,
+  unit = prediction_id,
   represented_area = area,
   summary = "samples"
 )
@@ -356,7 +357,8 @@ intercept_fit <- magComp(
 
 intercept_predictions <- predict(
   intercept_fit,
-  prediction |> select(plot_id, area),
+  prediction |> select(prediction_id, area),
+  unit = prediction_id,
   target = "observation",
   n_draws = 100,
   summary = "samples"
@@ -365,7 +367,7 @@ intercept_predictions <- predict(
 intercept_forest <- standSummary(
   intercept_predictions,
   data = prediction,
-  unit = plot_id,
+  unit = prediction_id,
   represented_area = area,
   summary = "samples"
 )
@@ -476,7 +478,7 @@ intervals with truth. The dashed line marks equality.
 
 stand_truth <- cell_stand_areas |>
   left_join(
-    prediction |> transmute(prediction_id = plot_id, density = count / area),
+    prediction |> transmute(prediction_id, density = count / area),
     by = "prediction_id"
   ) |>
   group_by(stand_id) |>

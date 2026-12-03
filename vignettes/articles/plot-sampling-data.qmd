@@ -86,7 +86,7 @@ We map p95 across the prediction cells and add the plot locations.
 #| fig-cap: "Canopy-height predictor p95 across the forest. White circles mark the 151 plot locations. The colored cells are the locations used for forest prediction."
 
 prediction_cells <- st_read("data/prediction_cells.gpkg", quiet = TRUE) |>
-  inner_join(prediction |> select(plot_id, p95), by = "plot_id")
+  inner_join(prediction |> select(prediction_id, p95), by = "prediction_id")
 
 plot_locations <- st_as_sf(plots, coords = c("easting", "northing"),
                            crs = st_crs(forest))
@@ -297,16 +297,16 @@ cells <- st_read("data/prediction_cells.gpkg", quiet = TRUE)
 ```
 
 The saved table has one row per cell–stand intersection. `prediction_id`
-matches the cell's `plot_id` in the prediction table, `stand_id` identifies
+matches the cell's `prediction_id` in the prediction table, `stand_id` identifies
 the stand, and `area_ha` gives the area of that cell within that stand.
-A cell crossing a boundary appears in more than one row. Cell 248, for
+A cell crossing a boundary appears in more than one row. Cell 29, for
 example, contributes to two stands.
 
 ```{r}
 #| label: preview-stand-areas
 
 cell_stand_areas |>
-  filter(prediction_id == 248) |>
+  filter(prediction_id == 29) |>
   knitr::kable(digits = 4)
 ```
 
@@ -324,11 +324,13 @@ The data bundle contains:
 | `stands.gpkg` | The 249 stand boundaries, stand IDs, areas in hectares, and stratum labels for the later example. |
 | `plots.csv` | The 151 plot locations, stand IDs, predictors, areas, and simulated counts. |
 | `prediction.csv` | The 4,812 prediction locations, stand IDs, predictors, areas, and simulated counts. |
-| `prediction_cells.gpkg` | The prediction-cell polygons, linked to `prediction.csv` by `plot_id`. |
+| `prediction_cells.gpkg` | The prediction-cell polygons, linked to `prediction.csv` by `prediction_id`. |
 | `cell_stand_areas.csv` | The area of each prediction cell within each stand, for later stand summaries. |
 
-Both location tables and the prediction-cell polygons use numeric `plot_id`
-identifiers. The overlap table calls the same cell IDs `prediction_id`.
+Observed plots use `plot_id`. Prediction cells use `prediction_id`, numbered
+from 1 to 4,812 in the prediction table, cell polygons, and overlap table.
+The modeling articles pass `unit = prediction_id` to `predict()` and
+`standSummary()` to keep these links explicit.
 
 The `stand_id` column links locations to stand polygons. Cells that cross
 stand boundaries have a separate overlap area for each stand in

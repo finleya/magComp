@@ -8,8 +8,8 @@ plots <- read_csv("../plot-sampling/data/plots.csv") |>
   mutate(dataset = "plot")
 
 prediction <- read_csv("../plot-sampling/data/prediction.csv") |>
-  select(plot_id, stand_id, easting, northing, area, p95, x) |>
-  rename(location_id = plot_id) |>
+  select(prediction_id, stand_id, easting, northing, area, p95, x) |>
+  rename(location_id = prediction_id) |>
   mutate(dataset = "prediction")
 
 locations <- bind_rows(plots, prediction) |>
@@ -18,4 +18,6 @@ locations <- bind_rows(plots, prediction) |>
 
 write_csv(locations, "data/locations.csv")
 file.copy("../plot-sampling/data/forest.gpkg", "data/forest.gpkg", overwrite = TRUE)
-file.copy("../plot-sampling/data/prediction_cells.gpkg", "data/prediction_cells.gpkg", overwrite = TRUE)
+sf::read_sf("../plot-sampling/data/prediction_cells.gpkg") |>
+  rename(plot_id = prediction_id) |>
+  sf::write_sf("data/prediction_cells.gpkg", delete_layer = TRUE)

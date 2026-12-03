@@ -30,11 +30,12 @@ plots <- plots |> relocate(stand_id, .after = plot_id)
 
 # Drop the 12 cells with insufficient UAV coverage.
 # Full cells have the area of a 20-m radius plot; boundary cells are smaller.
-# Use the numeric part of each source cell ID as plot_id in prepared files.
+# Number prediction cells independently of the observed plots.
 prediction <- read_csv("inputs/cell_predictors.csv") |>
   filter(retained) |>
   transmute(
-    plot_id = parse_number(prediction_id),
+    source_id = prediction_id,
+    prediction_id = row_number(),
     easting = easting_m,
     northing = northing_m,
     area = cell_area_ha,
@@ -48,14 +49,17 @@ prediction <- prediction |>
            remove = FALSE) |>
   st_join(stands |> select(stand_id)) |>
   st_drop_geometry() |>
-  relocate(stand_id, .after = plot_id)
+  relocate(stand_id, .after = prediction_id)
+
+cell_ids <- prediction |> select(source_id, prediction_id)
+prediction <- prediction |> select(-source_id)
 
 # Save the area of each cell within each stand for later stand summaries.
 # The same cell's predicted density applies to each of its overlapping parts.
 cells <- st_read("inputs/prediction_cells.gpkg", quiet = TRUE) |>
-  mutate(plot_id = parse_number(prediction_id)) |>
-  semi_join(prediction, by = "plot_id") |>
-  select(plot_id)
+  rename(source_id = prediction_id) |>
+  inner_join(cell_ids, by = "source_id") |>
+  select(prediction_id)
 
 ## ---- cell-stand-areas ----
 # A cell can contribute to several stands, with a separate area for each.
@@ -63,7 +67,7 @@ st_agr(cells) <- "constant"
 st_agr(stands) <- "constant"
 
 cell_stand_areas <- st_intersection(
-  cells |> select(prediction_id = plot_id),
+  cells |> select(prediction_id),
   stands |> select(stand_id)
 )
 
@@ -106,8 +110,8 @@ plot_circles <- plots |>
   st_buffer(dist = 20)
 
 stratum_cells <- cells |>
-  select(plot_id) |>
-  left_join(prediction |> select(plot_id, p95), by = "plot_id")
+  select(prediction_id) |>
+  left_join(prediction |> select(prediction_id, p95), by = "prediction_id")
 
 # IDs and canopy heights are carried into the intersected portions.
 st_agr(plot_circles) <- "constant"
@@ -124,7 +128,7 @@ plot_units <- plot_units |>
   mutate(plot_id = row_number())
 
 prediction_units <- st_intersection(stratum_cells, strata |> select(stratum_id)) |>
-  rename(source_id = plot_id)
+  rename(source_id = prediction_id)
 prediction_units$area <- as.numeric(st_area(prediction_units)) / 10000
 
 prediction_units <- prediction_units |>

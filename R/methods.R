@@ -817,8 +817,27 @@ fitted.magComp <- function(object,
     target, type, summary, probs, "fitted", total)
 }
 
-magcomp_predict_unit_levels <- function(object, newdata)
+magcomp_predict_unit_levels <- function(object, newdata, unit = NULL)
 {
+  if(!is.null(unit)){
+    unit_name <- magcomp_name_vector(unit, "unit")
+    if(length(unit_name) != 1L || is.na(unit_name) || !nzchar(unit_name))
+      stop("error: unit must identify one column in newdata")
+    if(!unit_name %in% names(newdata))
+      stop("error: unit column not found in newdata: ", unit_name)
+    out <- newdata[[unit_name]]
+    if(!is.atomic(out) || !is.null(dim(out)) || length(out) != nrow(newdata))
+      stop("error: prediction unit column must be a vector")
+    if(anyNA(out))
+      stop("error: prediction unit column contains missing IDs")
+    out <- as.character(out)
+    if(any(!nzchar(out)))
+      stop("error: prediction unit column contains empty IDs")
+    if(anyDuplicated(out))
+      stop("error: prediction unit IDs must be unique")
+    return(out)
+  }
+
   unit_name <- object$data$unit_name
   if(!is.null(unit_name) && unit_name %in% names(newdata)){
     out <- as.character(newdata[[unit_name]])
@@ -1518,7 +1537,8 @@ predict.magComp <- function(object, newdata,
                             summary = c("mean", "samples", "quantile"),
                             area = NULL, probs = c(0.025, 0.5, 0.975),
                             total_count = NULL, n_draws = NULL,
-                            keep_effects = FALSE, batch_size = NULL, ...)
+                            keep_effects = FALSE, batch_size = NULL,
+                            unit = NULL, ...)
 {
   type <- magcomp_prediction_types(type, object)
   target <- match.arg(target)
@@ -1538,7 +1558,7 @@ predict.magComp <- function(object, newdata,
   newdata <- as.data.frame(newdata)
   if(nrow(newdata) < 1L)
     stop("error: newdata must contain at least one row")
-  unit_levels <- magcomp_predict_unit_levels(object, newdata)
+  unit_levels <- magcomp_predict_unit_levels(object, newdata, substitute(unit))
   if(!is.null(object$magnitude) && !is.null(total_count))
     stop("error: total_count is only used for composition-only predictions")
   if(is.null(object$magnitude) && (!is.null(total_count) || target == "observation" ||

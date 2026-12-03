@@ -1,3 +1,13 @@
+# magComp 0.0.10
+
+* Add optional `unit` to `predict()` to select prediction IDs independently
+  of the observation ID column, for example `unit = prediction_id`. Bare or
+  quoted column names are accepted; numeric and character IDs must be unique
+  and nonmissing. These IDs label predictions and link them to `standSummary()`.
+* Omitting `unit` preserves the existing labeling convention. Choosing IDs
+  does not change prediction values, random-number consumption, or the sharing
+  of latent effects at repeated process inputs.
+
 # magComp 0.0.9
 
 * Add optional `batch_size` to `predict()` to process retained posterior

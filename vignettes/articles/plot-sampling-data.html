@@ -2366,13 +2366,13 @@ window.Quarto = {
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(plot_id, stand_id, easting, northing, area, p95)</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>prediction <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/prediction.csv&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(plot_id, stand_id, easting, northing, area, p95)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(prediction_id, stand_id, easting, northing, area, p95)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The forest covers 513.1 ha. The <code>area</code> column in each table gives the forested area of that plot or cell in hectares.</p>
 <p>We map p95 across the prediction cells and add the plot locations.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>prediction_cells <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="st">&quot;data/prediction_cells.gpkg&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(prediction <span class="sc">|&gt;</span> <span class="fu">select</span>(plot_id, p95), <span class="at">by =</span> <span class="st">&quot;plot_id&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(prediction <span class="sc">|&gt;</span> <span class="fu">select</span>(prediction_id, p95), <span class="at">by =</span> <span class="st">&quot;prediction_id&quot;</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>plot_locations <span class="ot">&lt;-</span> <span class="fu">st_as_sf</span>(plots, <span class="at">coords =</span> <span class="fu">c</span>(<span class="st">&quot;easting&quot;</span>, <span class="st">&quot;northing&quot;</span>),</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>                           <span class="at">crs =</span> <span class="fu">st_crs</span>(forest))</span>
@@ -2549,14 +2549,15 @@ DBH allocation code
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>plots <span class="ot">&lt;-</span> locations <span class="sc">|&gt;</span></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(dataset <span class="sc">==</span> <span class="st">&quot;plot&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>dataset)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>dataset, <span class="sc">-</span>prediction_id)</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>prediction <span class="ot">&lt;-</span> locations <span class="sc">|&gt;</span></span>
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(dataset <span class="sc">==</span> <span class="st">&quot;prediction&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>dataset)</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(plots, <span class="st">&quot;data/plots.csv&quot;</span>)</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(prediction, <span class="st">&quot;data/prediction.csv&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>dataset, <span class="sc">-</span>plot_id) <span class="sc">|&gt;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">relocate</span>(prediction_id)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(plots, <span class="st">&quot;data/plots.csv&quot;</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(prediction, <span class="st">&quot;data/prediction.csv&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 </section>
@@ -2673,7 +2674,7 @@ DBH allocation code
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">st_agr</span>(stands) <span class="ot">&lt;-</span> <span class="st">&quot;constant&quot;</span></span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>cell_stand_areas <span class="ot">&lt;-</span> <span class="fu">st_intersection</span>(</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  cells <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="at">prediction_id =</span> plot_id),</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  cells <span class="sc">|&gt;</span> <span class="fu">select</span>(prediction_id),</span>
 <span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  stands <span class="sc">|&gt;</span> <span class="fu">select</span>(stand_id)</span>
 <span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
@@ -2686,10 +2687,10 @@ DBH allocation code
 <span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(cell_stand_areas, <span class="st">&quot;data/cell_stand_areas.csv&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The saved table has one row per cell–stand intersection. <code>prediction_id</code> matches the cell’s <code>plot_id</code> in the prediction table, <code>stand_id</code> identifies the stand, and <code>area_ha</code> gives the area of that cell within that stand. A cell crossing a boundary appears in more than one row. Cell 248, for example, contributes to two stands.</p>
+<p>The saved table has one row per cell–stand intersection. <code>prediction_id</code> matches the cell’s <code>prediction_id</code> in the prediction table, <code>stand_id</code> identifies the stand, and <code>area_ha</code> gives the area of that cell within that stand. A cell crossing a boundary appears in more than one row. Cell 29, for example, contributes to two stands.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>cell_stand_areas <span class="sc">|&gt;</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(prediction_id <span class="sc">==</span> <span class="dv">248</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(prediction_id <span class="sc">==</span> <span class="dv">29</span>) <span class="sc">|&gt;</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -2704,13 +2705,13 @@ DBH allocation code
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">29</td>
-<td style="text-align: right;">248</td>
+<td style="text-align: right;">29</td>
 <td style="text-align: left;">13_1_23_6_52_a_1_1</td>
 <td style="text-align: right;">0.0858</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">29.1</td>
-<td style="text-align: right;">248</td>
+<td style="text-align: right;">29</td>
 <td style="text-align: left;">13_1_23_6_52_a_2_1</td>
 <td style="text-align: right;">0.0399</td>
 </tr>
@@ -2757,7 +2758,7 @@ DBH allocation code
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>prediction_cells.gpkg</code></td>
-<td style="text-align: left;">The prediction-cell polygons, linked to <code>prediction.csv</code> by <code>plot_id</code>.</td>
+<td style="text-align: left;">The prediction-cell polygons, linked to <code>prediction.csv</code> by <code>prediction_id</code>.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>cell_stand_areas.csv</code></td>
@@ -2765,7 +2766,7 @@ DBH allocation code
 </tr>
 </tbody>
 </table>
-<p>Both location tables and the prediction-cell polygons use numeric <code>plot_id</code> identifiers. The overlap table calls the same cell IDs <code>prediction_id</code>.</p>
+<p>Observed plots use <code>plot_id</code>. Prediction cells use <code>prediction_id</code>, numbered from 1 to 4,812 in the prediction table, cell polygons, and overlap table. The modeling articles pass <code>unit = prediction_id</code> to <code>predict()</code> and <code>standSummary()</code> to keep these links explicit.</p>
 <p>The <code>stand_id</code> column links locations to stand polygons. Cells that cross stand boundaries have a separate overlap area for each stand in <code>cell_stand_areas.csv</code>, allowing their predicted densities to contribute to each stand they cover.</p>
 <p>Both CSVs contain total count <code>count</code> and 15 category-count columns, such as <code>pine:10-20</code>. The magnitude example uses total counts. The composition example sums DBH-class counts within species and conditions on the totals. The DBH example sums over species within each diameter class; the species-by-DBH model uses all 15 categories. Prediction-cell counts provide known values for assessment and are excluded from fitting.</p>
 <p>We inspect the first few plots, showing total counts and the 10–20 cm counts for each species.</p>

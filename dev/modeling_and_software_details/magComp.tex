@@ -1454,6 +1454,16 @@ are given in Section~\ref{sec:standalone-components}.
 Results are \texttt{magCompPrediction} objects whose metadata identifies the
 target, units, draws, and any conditioning on positive totals.
 
+Prediction rows can have their own ID column: a model fitted using
+\texttt{unit = plot\_id} can predict with
+\texttt{predict(fit, grid, unit = prediction\_id)}. The selected column must
+contain unique, nonmissing IDs; numeric IDs are stored as character labels
+in the returned arrays. Use matching IDs in the area table passed to
+\texttt{standSummary()}. These labels do not determine which rows share
+latent effects; the process inputs and group labels do. If \texttt{unit}
+is omitted, prediction uses the fitted data's unit column when present,
+otherwise row names or generated IDs.
+
 For \texttt{summary = "samples"}, category outputs have dimensions
 unit by category by retained sample, with a final chain dimension when there
 are multiple chains. Magnitude omits the category dimension. Draw and chain
@@ -1515,16 +1525,17 @@ BAF is constant within each point but can differ between points.
 Basal-area outputs inherit the BAF units, for example square feet per acre.
 Individual-tree diameters are not required for a total basal-area fit.
 
-For a fixed-area model, with \texttt{grid\$plot\_area} specifying sampled plot areas:
+For a fixed-area model, with \texttt{grid\$prediction\_id} identifying cells
+and \texttt{grid\$plot\_area} specifying their sampling areas:
 \begin{verbatim}
 set.seed(42)
 fitted_expected <- fitted(fit, summary = "samples")
 fitted_observation <- fitted(fit, target = "observation",
                              summary = "samples")
-new_expected <- predict(fit, grid, area = "plot_area",
-                        summary = "samples")
-new_observation <- predict(fit, grid, area = "plot_area",
-                           target = "observation",
+new_expected <- predict(fit, grid, unit = prediction_id,
+                        area = "plot_area", summary = "samples")
+new_observation <- predict(fit, grid, unit = prediction_id,
+                           area = "plot_area", target = "observation",
                            summary = "samples")
 new_observation$count
 \end{verbatim}

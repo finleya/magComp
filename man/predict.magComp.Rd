@@ -8,7 +8,8 @@
                           summary = c("mean", "samples", "quantile"),
                           area = NULL, probs = c(0.025, 0.5, 0.975),
                           total_count = NULL, n_draws = NULL,
-                          keep_effects = FALSE, batch_size = NULL, ...)
+                          keep_effects = FALSE, batch_size = NULL,
+                          unit = NULL, ...)
 }
 \arguments{
   \item{object}{A fitted \code{magComp} object.}
@@ -54,6 +55,11 @@
   the default \code{NULL} processes all selected draws together. Every batch
   includes all prediction locations. This argument does not reduce the number
   of draws used.}
+  \item{unit}{Optional bare or quoted name of the prediction ID column in
+  \code{newdata}, for example \code{unit = prediction_id}. IDs must be unique,
+  nonmissing, and nonempty. Numeric IDs are supported and are stored as
+  character labels in the output. With \code{NULL}, the function uses the
+  fitted data's unit column if present, otherwise row names or generated IDs.}
   \item{...}{Must be empty. Unknown arguments are rejected.}
 }
 \description{
@@ -63,6 +69,16 @@ regression, group, spatial, and composition-factor term. See
 between expected values and simulated observations.
 }
 \details{
+Prediction IDs label rows and link their draws to \code{standSummary()}; they
+need not use the observation ID column's name or values. For example, a model
+fitted with \code{unit = plot_id} can predict with
+\code{predict(fit, grid, unit = prediction_id)}. Use the same prediction IDs
+in the area table supplied to \code{standSummary()}. Identical coordinates
+or covariate inputs can share latent effects while retaining distinct prediction
+IDs. Any columns used as model covariates or group labels are still required.
+Choosing IDs does not change row order or random draws. When \code{unit} is
+omitted, duplicate automatically chosen labels are made unique as before.
+
 Prediction draws new latent effects conditional on each retained posterior
 draw. Thus even \code{target = "expected"} can require random simulation.
 With both components, \code{target = "observation"} additionally draws a

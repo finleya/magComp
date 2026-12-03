@@ -105,6 +105,8 @@ Metadata contains:
     The source function, target, requested quantities, summary, and response family.}
   \item{\code{units}, \code{unit_ids}, \code{exposure}}{
     Measurement units by quantity, row identifiers, and the exposures used.
+    Prediction IDs can be selected with \code{unit} in \code{predict()} and
+    are stored as character labels, including when the source IDs are numeric.
     Exposure can be \code{NULL} for predictions requiring none.}
   \item{\code{components}}{Active model components.}
   \item{\code{count_conditioning}}{Count conditioning: \code{"observed_total"},

@@ -115,7 +115,8 @@ not stand totals.
 \examples{
 \dontrun{
 # Plot areas determine counts; intersection areas weight densities.
-pred <- predict(fit, grid, area = "plot_area", target = "observation",
+pred <- predict(fit, grid, unit = prediction_id,
+                area = "plot_area", target = "observation",
                 type = "density", summary = "samples")
 stands <- standSummary(pred, data = cell_stand_areas,
                        unit = prediction_id, group = stand_id,
@@ -128,7 +129,7 @@ standSummary(pred, data = grid, unit = prediction_id,
              represented_area = cell_area_ha, summary = "quantile")
 
 # The same interface handles basal-area densities from point sampling.
-point_pred <- predict(point_fit, grid, target = "observation",
+point_pred <- predict(point_fit, grid, unit = prediction_id, target = "observation",
                       type = "density", summary = "samples")
 standSummary(point_pred, data = grid, unit = prediction_id,
              group = stand_id, represented_area = expansion_area_acres,

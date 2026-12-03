@@ -210,7 +210,8 @@ per chain for prediction.
 
 predictions <- predict(
   fit,
-  prediction |> select(plot_id, x, area, count),
+  prediction |> select(prediction_id, x, area, count),
+  unit = prediction_id,
   total_count = "count",
   type = "density",
   target = "observation",
@@ -238,7 +239,7 @@ Omitting `group` produces one forest-wide summary.
 forest_predictions <- standSummary(
   predictions,
   data = prediction,
-  unit = plot_id,
+  unit = prediction_id,
   represented_area = area,
   type = "proportion",
   summary = "samples"

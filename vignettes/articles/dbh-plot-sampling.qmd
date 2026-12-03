@@ -188,7 +188,8 @@ draws from each chain, giving 300 joint predictions across the forest.
 
 predictions <- predict(
   fit,
-  prediction |> select(plot_id, x, area),
+  prediction |> select(prediction_id, x, area),
+  unit = prediction_id,
   type = "density",
   target = "observation",
   n_draws = 100,
@@ -210,7 +211,7 @@ and their allocation among DBH classes.
 forest_predictions <- standSummary(
   predictions,
   data = prediction,
-  unit = plot_id,
+  unit = prediction_id,
   represented_area = area,
   summary = "samples"
 )
@@ -226,10 +227,10 @@ class count summed across cells divided by their combined area.
 #| label: forest-truth
 
 cell_counts <- prediction |>
-  select(plot_id, area, contains(":")) |>
+  select(prediction_id, area, contains(":")) |>
   pivot_longer(contains(":"), names_to = c("species", "dbh_class"),
                names_sep = ":", values_to = "count") |>
-  group_by(plot_id, area, dbh_class) |>
+  group_by(prediction_id, area, dbh_class) |>
   summarise(count = sum(count), .groups = "drop")
 
 forest_truth <- cell_counts |>
@@ -306,7 +307,7 @@ DBH class.
 
 stand_truth <- cell_counts |>
   mutate(density = count / area) |>
-  inner_join(cell_stand_areas, by = c("plot_id" = "prediction_id"),
+  inner_join(cell_stand_areas, by = "prediction_id",
              relationship = "many-to-many") |>
   group_by(stand_id, dbh_class) |>
   summarise(truth = weighted.mean(density, area_ha), .groups = "drop")

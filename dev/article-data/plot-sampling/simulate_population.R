@@ -14,7 +14,7 @@ plots <- read_csv("data/plots.csv") |>
   select(plot_id, stand_id, easting, northing, area, p95)
 
 prediction <- read_csv("data/prediction.csv") |>
-  select(plot_id, stand_id, easting, northing, area, p95)
+  select(prediction_id, stand_id, easting, northing, area, p95)
 
 ## ---- scale-predictor ----
 # Use the plots' mean and standard deviation at every location.
@@ -100,11 +100,12 @@ locations <- bind_cols(locations, as_tibble(counts))
 
 plots <- locations |>
   filter(dataset == "plot") |>
-  select(-dataset)
+  select(-dataset, -prediction_id)
 
 prediction <- locations |>
   filter(dataset == "prediction") |>
-  select(-dataset)
+  select(-dataset, -plot_id) |>
+  relocate(prediction_id)
 
 write_csv(plots, "data/plots.csv")
 write_csv(prediction, "data/prediction.csv")

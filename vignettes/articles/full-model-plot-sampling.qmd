@@ -321,7 +321,8 @@ the simulated cell counts are reserved for comparison with truth.
 
 predictions <- predict(
   fit,
-  prediction |> select(plot_id, x, area),
+  prediction |> select(prediction_id, x, area),
+  unit = prediction_id,
   type = "density",
   target = "observation",
   n_draws = 100,
@@ -346,7 +347,7 @@ the forest average. Omitting `group` produces a forest-wide summary.
 forest_predictions <- standSummary(
   predictions,
   data = prediction,
-  unit = plot_id,
+  unit = prediction_id,
   represented_area = area,
   summary = "samples"
 )
