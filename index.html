@@ -29,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="index.html">magComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,9 +73,9 @@
 <li>
 <strong>Structured composition.</strong> Shared latent factors reduce the number of processes needed to describe dependence among categories. Smoothing priors relate regression coefficients across ordered classes.</li>
 <li>
-<strong>Fitting and assessment.</strong> Fit models with Markov chain Monte Carlo, inspect estimates and chain diagnostics with <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, and extract posterior draws with <code><a href="reference/samples.html">samples()</a></code>. Posterior predictive checks and cross-validation support model assessment and comparison.</li>
+<strong>Fitting and assessment.</strong> Fit models with Markov chain Monte Carlo, inspect estimates and chain diagnostics with <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, and extract parameter and effect draws with <code><a href="reference/samples.html">samples()</a></code>. Posterior predictive checks and cross-validation support model assessment and comparison.</li>
 <li>
-<strong>Prediction and aggregation.</strong> Predict counts, proportions, and densities at new locations. Use <code><a href="reference/standSummary.html">standSummary()</a></code> to aggregate density draws to stands or other reporting areas, carrying uncertainty into the summaries.</li>
+<strong>Prediction and aggregation.</strong> Predict counts, proportions, and densities at new locations. Use <code><a href="reference/standSummary.html">standSummary()</a></code> to aggregate density draws to stands or other reporting areas, carrying uncertainty into the summaries. Convert response draws with <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> or <code>as_tibble()</code> for grouped calculations of margins and derived quantities.</li>
 </ul>
 <p>Default priors and automatic starting values are provided; users can specify their own through a common interface.</p>
 </div>

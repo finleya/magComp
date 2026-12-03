@@ -29,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">magComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -526,7 +526,7 @@ Figure 1: DBH allocation coefficients by species. Blue points and bars show pos
 <span><span class="co">#&gt; [1] 4812   15  100    3</span></span></code></pre></div>
 </div>
 <p>The array contains 4,812 cells, 15 categories, 100 retained draws, and three chains. These draws include parameter uncertainty and variation in both total counts and their allocation.</p>
-<p>We use <code><a href="../reference/standSummary.html">standSummary()</a></code> to average densities across the forest within each draw, weighting by cell area. Smaller boundary cells contribute less to the forest average. Omitting <code>group</code> produces a forest-wide summary.</p>
+<p>We use <code><a href="../reference/standSummary.html">standSummary()</a></code> to average densities across the forest within each draw, weighting by cell area. Smaller boundary cells contribute less to the forest average. Omitting <code>group</code> produces a forest-wide summary. <code><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble()</a></code> converts the aggregated draws to a table with <code>unit</code>, <code>species</code>, ordered <code>dbh_class</code>, <code>chain</code>, <code>draw</code>, and <code>density</code> columns. The category names and levels come from the model data. We pool chains and draws to calculate each category’s mean and interval.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">forest_predictions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/standSummary.html">standSummary</a></span><span class="op">(</span></span>
@@ -537,15 +537,13 @@ Figure 1: DBH allocation coefficients by species. Blue points and bars show pos
 <span>  summary <span class="op">=</span> <span class="st">"samples"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">forest_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">forest_predictions</span><span class="op">)</span></span>
+<span><span class="va">forest_long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">forest_predictions</span>, type <span class="op">=</span> <span class="st">"density"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">forest_estimates</span> <span class="op">&lt;-</span> <span class="va">forest_summary</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/separate_wider_delim.html" class="external-link">separate_wider_delim</a></span><span class="op">(</span><span class="va">category</span>, delim <span class="op">=</span> <span class="st">":"</span>, names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"species"</span>, <span class="st">"dbh_class"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    species <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">species</span>, levels <span class="op">=</span> <span class="va">species_order</span><span class="op">)</span>,</span>
-<span>    dbh_class <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">ordered</a></span><span class="op">(</span><span class="va">dbh_class</span>, levels <span class="op">=</span> <span class="va">dbh_classes</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
+<span><span class="va">forest_estimates</span> <span class="op">&lt;-</span> <span class="va">forest_long</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">dbh_class</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">density</span><span class="op">)</span>,</span>
+<span>            q2_5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">density</span>, <span class="fl">0.025</span><span class="op">)</span>,</span>
+<span>            q97_5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">density</span>, <span class="fl">0.975</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">forest_estimates</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">dbh_class</span>, <span class="va">species</span>, <span class="va">mean</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -642,9 +640,67 @@ Figure 2: Forest species-by-DBH densities. Blue points and bars show posterior 
 </div>
 </div>
 <p>The estimates follow the main features of the simulated distributions. Pine is most abundant in the middle DBH classes, while oak and birch are concentrated in the smaller classes. The intervals describe uncertainty in the forest’s species-by-DBH densities, including uncertainty about total abundance. Within each draw, species and DBH allocations sum to that draw’s overall density.</p>
-<p>The same predictions can produce stand tables by supplying the cell–stand area table to <code><a href="../reference/standSummary.html">standSummary()</a></code> with <code>group = stand_id</code>, as in the magnitude article. Summaries by species or DBH class are obtained by adding the relevant category densities within each draw before calculating intervals.</p>
+<section class="level3"><h3 id="summarize-the-dbh-margin">Summarize the DBH margin<a class="anchor" aria-label="anchor" href="#summarize-the-dbh-margin"></a>
+</h3>
+<p>The same predictions can produce stand tables by supplying the cell–stand area table to <code><a href="../reference/standSummary.html">standSummary()</a></code> with <code>group = stand_id</code>, as in the magnitude article. To obtain the forest’s DBH distribution across all species, keep <code>chain</code> and <code>draw</code> in the grouping variables while summing species. Then summarize across draws. This preserves the joint uncertainty among categories; adding interval endpoints would not give the interval for their sum.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">forest_dbh</span> <span class="op">&lt;-</span> <span class="va">forest_long</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">dbh_class</span>, <span class="va">chain</span>, <span class="va">draw</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>density <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">density</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">forest_dbh</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">dbh_class</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">density</span><span class="op">)</span>,</span>
+<span>            q2_5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">density</span>, <span class="fl">0.025</span><span class="op">)</span>,</span>
+<span>            q97_5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">density</span>, <span class="fl">0.975</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<table class="table caption-top">
+<thead><tr class="header">
+<th style="text-align: left;">dbh_class</th>
+<th style="text-align: right;">mean</th>
+<th style="text-align: right;">q2_5</th>
+<th style="text-align: right;">q97_5</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">10-20</td>
+<td style="text-align: right;">142.3</td>
+<td style="text-align: right;">134.2</td>
+<td style="text-align: right;">150.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">20-30</td>
+<td style="text-align: right;">105.8</td>
+<td style="text-align: right;">100.8</td>
+<td style="text-align: right;">112.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">30-40</td>
+<td style="text-align: right;">69.7</td>
+<td style="text-align: right;">65.9</td>
+<td style="text-align: right;">73.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">40-50</td>
+<td style="text-align: right;">38.8</td>
+<td style="text-align: right;">35.8</td>
+<td style="text-align: right;">42.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">50+</td>
+<td style="text-align: right;">19.8</td>
+<td style="text-align: right;">17.9</td>
+<td style="text-align: right;">21.8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The same table approach supports other derived quantities. For diversity of a stand’s DBH distribution, first aggregate to that stand, sum species within each draw, and normalize its DBH densities to proportions. Calculate diversity within each draw before taking means and intervals. Averaging diversity calculated separately at cells would instead describe average local diversity.</p>
 <p>The next article adds <a href="stratum-effects-plot-sampling.html">stratum-specific intercepts</a> to describe differences among groups of stands; its <a href="stratum-slopes-plot-sampling.html">companion</a> also allows canopy-height slopes to vary. Later articles introduce <a href="spatial-effects-plot-sampling.html">spatial effects</a>, <a href="conditional-dbh-effects-plot-sampling.html">effects in within-species DBH allocation</a>, and <a href="space-time-effects-plot-sampling.html">space-time effects</a>. Each extension uses its own simulated population in the same forest.</p>
-</section><script id="quarto-html-after-body" type="application/javascript">
+</section></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);

@@ -21,7 +21,7 @@ list: for example, fitted(fit, type = "count")$count.'><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">magComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,7 +103,10 @@ units or prediction rows and final response cells.</p>
 <code>summary = "samples"</code> to obtain a table of means, standard deviations,
 and quantiles by unit, quantity, and category. See
 <code><a href="summary.magCompPrediction.html">summary</a></code> for the returned columns.
-This uses the stored draws and does not rerun prediction.</p>
+This uses the stored draws and does not rerun prediction.
+Use <code><a href="as.data.frame.magCompPrediction.html">as.data.frame</a>(result, type = "density")</code>
+or <code>tibble::as_tibble(result, type = "density")</code> to arrange individual
+draws in a long table with the original category columns.</p>
 <p>For magnitude-only models, the default quantities are <code>magnitude</code> and
 <code>count</code>. Expected values are \(M\) and \(aM\); observation values
 are \(N/a\) and \(N\), with a negative-binomial draw for \(N\).
@@ -130,6 +133,10 @@ observation proportions are undefined when the tally is zero.</p>
     Prediction IDs can be selected with <code>unit</code> in <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> and
     are stored as character labels, including when the source IDs are numeric.
     Exposure can be <code>NULL</code> for predictions requiring none.</p></dd>
+
+  <dt><code>category_table</code></dt>
+<dd><p>Original category columns, factor levels, and
+    ordered status, indexed by combined category labels; <code>NULL</code> without composition.</p></dd>
 
   <dt><code>components</code></dt>
 <dd><p>Active model components.</p></dd>

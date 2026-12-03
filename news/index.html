@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">magComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,11 @@
       <small>Source: <a href="https://github.com/finleya/magComp/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.11" id="magcomp-0011">magComp 0.0.11<a class="anchor" aria-label="anchor" href="#magcomp-0011"></a></h2>
+<ul><li>Add <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> and <code><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">tibble::as_tibble()</a></code> methods for retained response draws from <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, and <code><a href="../reference/standSummary.html">standSummary()</a></code>. The tables retain unit IDs, original category columns and factor levels, chains, and draw IDs. Optional unit and category selection limits the expansion before conversion.</li>
+<li>Prediction and stand-summary metadata now carry the category definitions. Arrays remain the default storage, and conversion does not change values, draw alignment, or random-number generation. <code>tibble</code> is optional.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.10" id="magcomp-0010">magComp 0.0.10<a class="anchor" aria-label="anchor" href="#magcomp-0010"></a></h2>
 <ul><li>Add optional <code>unit</code> to <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> to select prediction IDs independently of the observation ID column, for example <code>unit = prediction_id</code>. Bare or quoted column names are accepted; numeric and character IDs must be unique and nonmissing. These IDs label predictions and link them to <code><a href="../reference/standSummary.html">standSummary()</a></code>.</li>

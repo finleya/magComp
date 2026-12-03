@@ -29,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">magComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -344,6 +344,7 @@ N_i\mid M_i,r_M\sim\operatorname{NB}(a_iM_i,r_M),
 <span></span>
 <span><span class="va">forest_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">forest_predictions</span><span class="op">)</span></span></code></pre></div>
 </div>
+<p>For calculations with individual draws, <code>as_tibble(forest_predictions, type = "density")</code> returns <code>unit</code>, ordered <code>dbh_class</code>, <code>chain</code>, <code>draw</code>, and <code>density</code> columns. The <a href="full-model-plot-sampling.html#summarize-the-dbh-margin">full-model article</a> uses this interface to sum species within each DBH class and draw.</p>
 <p>To calculate truth, we sum the simulated prediction-cell counts over species within each DBH class, just as we did for the plots. Forest density is the class count summed across cells divided by their combined area.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">

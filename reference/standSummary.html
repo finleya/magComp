@@ -11,7 +11,7 @@ posterior draw alignment are preserved."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">magComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -156,7 +156,10 @@ arrays with the input chain dimension retained, and quantiles are
 stand-by-category-by-probability arrays. Magnitude inputs use a category
 named <code>"total"</code>. Stand and category labels identify the rows and columns.
 Use <code>summary(result)</code> on retained stand samples for a table of means,
-standard deviations, quantiles, and contributing draw counts.</p>
+standard deviations, quantiles, and contributing draw counts.
+Use <code><a href="as.data.frame.magCompPrediction.html">as.data.frame</a>(result)</code>
+or <code>tibble::as_tibble(result)</code> to work with the individual draws
+in a long table. Original category columns and their factor levels are preserved.</p>
 <p>Metadata records the original target, family, units, count conditioning,
 draw and chain identities, stand IDs in <code>unit_ids</code>, and summed
 <code>represented_area</code> by stand. <code>prediction_source</code> identifies
