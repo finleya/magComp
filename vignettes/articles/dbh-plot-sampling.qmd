@@ -219,6 +219,12 @@ forest_predictions <- standSummary(
 forest_summary <- summary(forest_predictions)
 ```
 
+For calculations with individual draws, `as_tibble(forest_predictions,
+type = "density")` returns `unit`, ordered `dbh_class`, `chain`, `draw`,
+and `density` columns. The [full-model article](full-model-plot-sampling.html#summarize-the-dbh-margin)
+uses this interface to sum species within each DBH class and draw.
+
+
 To calculate truth, we sum the simulated prediction-cell counts over species
 within each DBH class, just as we did for the plots. Forest density is the
 class count summed across cells divided by their combined area.

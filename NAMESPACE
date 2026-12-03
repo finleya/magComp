@@ -68,3 +68,6 @@ S3method(print, magCompSamples)
 export(magCompCovModels)
 export(uniform)
 export(fixed)
+
+S3method(as.data.frame, magCompPrediction)
+S3method(tibble::as_tibble, magCompPrediction)

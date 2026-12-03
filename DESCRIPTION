@@ -1,7 +1,7 @@
 Package: magComp
 Type: Package
 Title: Bayesian Magnitude-Composition Models
-Version: 0.0.10
+Version: 0.0.11
 Authors@R: c(
     person("Andrew O.", "Finley", role = c("aut", "cre"),
            email = "finleya@msu.edu"),
@@ -38,9 +38,11 @@ LinkingTo:
     BayesLogit,
     Matrix
 Suggests:
+    dplyr,
     ggplot2,
     knitr,
     rmarkdown,
+    tibble,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)

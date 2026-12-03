@@ -340,6 +340,10 @@ total counts and their allocation.
 We use `standSummary()` to average densities across the forest within each
 draw, weighting by cell area. Smaller boundary cells contribute less to
 the forest average. Omitting `group` produces a forest-wide summary.
+`as_tibble()` converts the aggregated draws to a table with `unit`,
+`species`, ordered `dbh_class`, `chain`, `draw`, and `density` columns.
+The category names and levels come from the model data. We pool chains
+and draws to calculate each category's mean and interval.
 
 ```{r}
 #| label: forest-estimates
@@ -352,15 +356,13 @@ forest_predictions <- standSummary(
   summary = "samples"
 )
 
-forest_summary <- summary(forest_predictions)
+forest_long <- as_tibble(forest_predictions, type = "density")
 
-forest_estimates <- forest_summary |>
-  as_tibble() |>
-  separate_wider_delim(category, delim = ":", names = c("species", "dbh_class")) |>
-  mutate(
-    species = factor(species, levels = species_order),
-    dbh_class = ordered(dbh_class, levels = dbh_classes)
-  )
+forest_estimates <- forest_long |>
+  group_by(species, dbh_class) |>
+  summarise(mean = mean(density),
+            q2_5 = quantile(density, 0.025),
+            q97_5 = quantile(density, 0.975), .groups = "drop")
 
 forest_estimates |>
   select(dbh_class, species, mean) |>
@@ -426,10 +428,37 @@ the forest's species-by-DBH densities, including uncertainty about total
 abundance. Within each draw, species and DBH allocations sum to that draw's
 overall density.
 
+### Summarize the DBH margin
+
 The same predictions can produce stand tables by supplying the
 cell–stand area table to `standSummary()` with `group = stand_id`, as in the
-magnitude article. Summaries by species or DBH class are obtained by adding
-the relevant category densities within each draw before calculating intervals.
+magnitude article. To obtain the forest's DBH distribution across all
+species, keep `chain` and `draw` in the grouping variables while summing
+species. Then summarize across draws. This preserves the joint uncertainty
+among categories; adding interval endpoints would not give the interval
+for their sum.
+
+```{r}
+#| label: forest-dbh-margin
+
+forest_dbh <- forest_long |>
+  group_by(dbh_class, chain, draw) |>
+  summarise(density = sum(density), .groups = "drop")
+
+forest_dbh |>
+  group_by(dbh_class) |>
+  summarise(mean = mean(density),
+            q2_5 = quantile(density, 0.025),
+            q97_5 = quantile(density, 0.975), .groups = "drop") |>
+  knitr::kable(digits = 1)
+```
+
+The same table approach supports other derived quantities. For diversity
+of a stand's DBH distribution, first aggregate to that stand, sum species
+within each draw, and normalize its DBH densities to proportions. Calculate
+diversity within each draw before taking means and intervals. Averaging
+diversity calculated separately at cells would instead describe average
+local diversity.
 
 The next article adds [stratum-specific intercepts](stratum-effects-plot-sampling.html)
 to describe differences among groups of stands; its

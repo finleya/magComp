@@ -1,3 +1,13 @@
+# magComp 0.0.11
+
+* Add `as.data.frame()` and `tibble::as_tibble()` methods for retained response
+  draws from `fitted()`, `predict()`, and `standSummary()`. The tables retain
+  unit IDs, original category columns and factor levels, chains, and draw IDs.
+  Optional unit and category selection limits the expansion before conversion.
+* Prediction and stand-summary metadata now carry the category definitions.
+  Arrays remain the default storage, and conversion does not change values,
+  draw alignment, or random-number generation. `tibble` is optional.
+
 # magComp 0.0.10
 
 * Add optional `unit` to `predict()` to select prediction IDs independently

@@ -77,6 +77,9 @@ Use \code{summary(result)} on a result retained with
 and quantiles by unit, quantity, and category. See
 \code{\link[=summary.magCompPrediction]{summary}} for the returned columns.
 This uses the stored draws and does not rerun prediction.
+Use \code{\link[=as.data.frame.magCompPrediction]{as.data.frame}(result, type = "density")}
+or \code{tibble::as_tibble(result, type = "density")} to arrange individual
+draws in a long table with the original category columns.
 
 For magnitude-only models, the default quantities are \code{magnitude} and
 \code{count}. Expected values are \eqn{M} and \eqn{aM}; observation values
@@ -108,6 +111,8 @@ Metadata contains:
     Prediction IDs can be selected with \code{unit} in \code{predict()} and
     are stored as character labels, including when the source IDs are numeric.
     Exposure can be \code{NULL} for predictions requiring none.}
+  \item{\code{category_table}}{Original category columns, factor levels, and
+    ordered status, indexed by combined category labels; \code{NULL} without composition.}
   \item{\code{components}}{Active model components.}
   \item{\code{count_conditioning}}{Count conditioning: \code{"observed_total"},
     \code{"supplied_total"}, or \code{"none"}. Composition-only CV identifies its

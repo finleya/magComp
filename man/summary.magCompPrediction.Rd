@@ -41,6 +41,9 @@ results, units are stand IDs and quantities are density, total, or proportion;
 the same calculations apply. This method
 summarizes each unit and category separately; use \code{standSummary()} or
 aggregate stored draws before summarizing to obtain area-level intervals.
+Use \code{\link[=as.data.frame.magCompPrediction]{as.data.frame}} or
+\code{tibble::as_tibble()} to arrange retained response draws for grouped
+calculations before taking means and intervals.
 }
 \examples{
 \dontrun{

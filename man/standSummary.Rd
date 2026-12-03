@@ -102,6 +102,9 @@ stand-by-category-by-probability arrays. Magnitude inputs use a category
 named \code{"total"}. Stand and category labels identify the rows and columns.
 Use \code{summary(result)} on retained stand samples for a table of means,
 standard deviations, quantiles, and contributing draw counts.
+Use \code{\link[=as.data.frame.magCompPrediction]{as.data.frame}(result)}
+or \code{tibble::as_tibble(result)} to work with the individual draws
+in a long table. Original category columns and their factor levels are preserved.
 
 Metadata records the original target, family, units, count conditioning,
 draw and chain identities, stand IDs in \code{unit_ids}, and summed

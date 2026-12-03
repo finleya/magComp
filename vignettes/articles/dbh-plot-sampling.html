@@ -2621,6 +2621,7 @@ N_i\mid M_i,r_M\sim\operatorname{NB}(a_iM_i,r_M),
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>forest_summary <span class="ot">&lt;-</span> <span class="fu">summary</span>(forest_predictions)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p>For calculations with individual draws, <code>as_tibble(forest_predictions, type = &quot;density&quot;)</code> returns <code>unit</code>, ordered <code>dbh_class</code>, <code>chain</code>, <code>draw</code>, and <code>density</code> columns. The <a href="full-model-plot-sampling.html#summarize-the-dbh-margin">full-model article</a> uses this interface to sum species within each DBH class and draw.</p>
 <p>To calculate truth, we sum the simulated prediction-cell counts over species within each DBH class, just as we did for the plots. Forest density is the class count summed across cells divided by their combined area.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>cell_counts <span class="ot">&lt;-</span> prediction <span class="sc">|&gt;</span></span>

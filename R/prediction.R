@@ -445,6 +445,8 @@ magcomp_prediction_result <- function(object, magnitude, proportion, exposure,
   result$metadata <- list(
     source = source, target = target, type = type, summary = "samples",
     family = object$family$name, units = units[type], unit_ids = unit_ids,
+    category_table = if(is.null(object$composition)) NULL else
+      magcomp_prediction_categories(object$data),
     exposure = if(is.null(exposure)) NULL else stats::setNames(exposure, unit_ids),
     components = c(if(!is.null(object$magnitude)) "magnitude", if(!is.null(object$composition)) "composition"),
     count_conditioning = if(is.null(object$magnitude) && !is.null(total_count))

@@ -1676,6 +1676,37 @@ condition on a positive total. Jointly predict the desired spatial support befor
 \texttt{standSummary()} preserves the supplied dependence but cannot reconstruct
 links omitted by separate prediction calls.
 
+\subsection{Draws in long tables}
+
+\texttt{as.data.frame(result, type = "density")} and
+\texttt{tibble::as\_tibble(result, type = "density")} convert retained response
+draws from \texttt{fitted()}, \texttt{predict()}, or \texttt{standSummary()}
+to one row per unit, category combination, draw, and chain. The table contains
+\texttt{unit}, the original category columns with their factor levels and
+ordered status, \texttt{chain}, \texttt{draw}, and the selected value column.
+Draw IDs retain their positions in the fitted chain; the pair of chain and
+draw IDs identifies a joint draw. Conversion preserves zeros and undefined
+proportions and does not simulate or aggregate values. Parameter and
+latent-effect extraction remains available through \texttt{samples()}.
+
+Arrays remain the native storage. When only stand or forest results are
+needed, aggregate first and then convert, since a table repeats labels for
+each draw. Optional \texttt{units} and \texttt{categories} selections limit
+expansion. For example, a two-category stand table can be collapsed to its
+DBH margin using
+\begin{verbatim}
+stand_long <- tibble::as_tibble(stands, type = "density")
+
+stand_dbh <- stand_long |>
+  dplyr::group_by(unit, dbh_class, chain, draw) |>
+  dplyr::summarise(density = sum(density), .groups = "drop")
+\end{verbatim}
+Keep chain and draw in the grouping variables when calculating margins or
+derived quantities, and pool draws only when calculating means and intervals.
+Diversity of a stand's pooled distribution is computed from its aggregated
+category proportions within each draw. Averaging cell-level diversities
+instead measures mean local diversity.
+
 \subsection{Cross-validation}
 
 \texttt{magCompCV()} rebuilds training data with complete sampling units held
