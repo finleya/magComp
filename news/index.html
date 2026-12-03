@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">magComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,11 @@
       <small>Source: <a href="https://github.com/finleya/magComp/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.10" id="magcomp-0010">magComp 0.0.10<a class="anchor" aria-label="anchor" href="#magcomp-0010"></a></h2>
+<ul><li>Add optional <code>unit</code> to <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> to select prediction IDs independently of the observation ID column, for example <code>unit = prediction_id</code>. Bare or quoted column names are accepted; numeric and character IDs must be unique and nonmissing. These IDs label predictions and link them to <code><a href="../reference/standSummary.html">standSummary()</a></code>.</li>
+<li>Omitting <code>unit</code> preserves the existing labeling convention. Choosing IDs does not change prediction values, random-number consumption, or the sharing of latent effects at repeated process inputs.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.9" id="magcomp-009">magComp 0.0.9<a class="anchor" aria-label="anchor" href="#magcomp-009"></a></h2>
 <ul><li>Add optional <code>batch_size</code> to <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> to process retained posterior draws in smaller batches. Each batch predicts all requested locations jointly, preserving spatial dependence, shared effects, and draw alignment.</li>

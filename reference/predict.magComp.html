@@ -13,7 +13,7 @@ between expected values and simulated observations."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">magComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,7 +55,8 @@ between expected values and simulated observations.</p>
 <span>                          summary <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"samples"</span>, <span class="st">"quantile"</span><span class="op">)</span>,</span>
 <span>                          area <span class="op">=</span> <span class="cn">NULL</span>, probs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.025</span>, <span class="fl">0.5</span>, <span class="fl">0.975</span><span class="op">)</span>,</span>
 <span>                          total_count <span class="op">=</span> <span class="cn">NULL</span>, n_draws <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>                          keep_effects <span class="op">=</span> <span class="cn">FALSE</span>, batch_size <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span>                          keep_effects <span class="op">=</span> <span class="cn">FALSE</span>, batch_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>                          unit <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -126,13 +127,29 @@ between expected values and simulated observations.</p>
   includes all prediction locations. This argument does not reduce the number
   of draws used.</p></dd>
 
+  <dt id="arg-unit">unit<a class="anchor" aria-label="anchor" href="#arg-unit"></a></dt>
+<dd><p>Optional bare or quoted name of the prediction ID column in
+  <code>newdata</code>, for example <code>unit = prediction_id</code>. IDs must be unique,
+  nonmissing, and nonempty. Numeric IDs are supported and are stored as
+  character labels in the output. With <code>NULL</code>, the function uses the
+  fitted data's unit column if present, otherwise row names or generated IDs.</p></dd>
+
   <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Must be empty. Unknown arguments are rejected.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Prediction draws new latent effects conditional on each retained posterior
+    <p>Prediction IDs label rows and link their draws to <code><a href="standSummary.html">standSummary()</a></code>; they
+need not use the observation ID column's name or values. For example, a model
+fitted with <code>unit = plot_id</code> can predict with
+<code>predict(fit, grid, unit = prediction_id)</code>. Use the same prediction IDs
+in the area table supplied to <code><a href="standSummary.html">standSummary()</a></code>. Identical coordinates
+or covariate inputs can share latent effects while retaining distinct prediction
+IDs. Any columns used as model covariates or group labels are still required.
+Choosing IDs does not change row order or random draws. When <code>unit</code> is
+omitted, duplicate automatically chosen labels are made unique as before.</p>
+<p>Prediction draws new latent effects conditional on each retained posterior
 draw. Thus even <code>target = "expected"</code> can require random simulation.
 With both components, <code>target = "observation"</code> additionally draws a
 negative-binomial total and multinomial allocation. Magnitude-only models draw
